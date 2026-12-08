@@ -9,8 +9,13 @@ permissions:
   contents: read
 
 jobs:
+  # Type-checks and unit-tests against the latest hono 4.x and 5.x.
+  # Keep these versions the same as the ones in test/integration/versions.mjs.
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        hono: ['4.13.24', '5.0.0']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,11 +23,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm install --no-save --no-audit --no-fund hono@${{ matrix.hono }}
       - run: npm run build
       - run: npm test
 
-  # Runs against the pinned SDK versions in test/integration/sdk-versions.mjs.
-  # sdk-latest.yaml checks the latest ^3 and ^4 on a schedule.
+  # Runs against the pinned SDK and hono versions in test/integration/versions.mjs.
+  # sdk-latest.yaml checks the latest SDK ^3 and ^4 with the latest hono ^4 and ^5 on a schedule.
   integration:
     runs-on: ubuntu-latest
     steps:

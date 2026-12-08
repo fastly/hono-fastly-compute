@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+### Updated
+
+- Support `hono` v5. The peer dependency is now `^4.8.0 || ^5.0.0`.
+- The minimum supported `hono` version is now 4.8.0 (was 4.5.0)
+- The minimum supported `@fastly/js-compute` versions are now 3.46.0 and 4.0.1 (was 3.33.0 and 4.0.0). The peer dependency is now `^3.46.0 || ^4.0.1`. Earlier versions do not have hardening fixes, such as overflow checks and the reset of global state between requests.
+
+### Added
+
+- Tests run against `hono` 4.x and 5.x
+
 ## [0.4.0] - 2026-10-08
 
 ### Updated

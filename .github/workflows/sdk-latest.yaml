@@ -1,8 +1,9 @@
 name: Latest SDK check
 # Runs the integration tests against the latest @fastly/js-compute 3.x and 4.x,
-# to catch breakage from new SDK releases without failing regular CI.
+# each with the latest hono 4.x and 5.x, to catch breakage from new SDK and
+# hono releases without failing regular CI.
 # When this passes on a new release, bump the pinned versions in
-# test/integration/sdk-versions.mjs.
+# test/integration/versions.mjs (and the hono versions in ci.yaml).
 on:
   schedule:
     - cron: '0 6 * * 1'
@@ -27,3 +28,4 @@ jobs:
       - run: npm run test:integration
         env:
           SDK_VERSIONS: '^3,^4'
+          HONO_VERSIONS: '^4,^5'
