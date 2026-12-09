@@ -3,20 +3,22 @@
  * Licensed under the MIT license. See LICENSE file for details.
  */
 
-// Builds the integration test app once per @fastly/js-compute version in
-// sdk-versions.mjs. Expects the library to already be built into ./build.
+// Builds the integration test app once per target (a combination of
+// @fastly/js-compute and hono versions) in versions.mjs. Expects the library to
+// already be built into ./build.
 //
 // The library is packed with `npm pack` and installed from the tarball, the way
 // users get it, so this also covers the published `files` and `exports`. For
-// each SDK version, a copy of ./app is installed with that exact SDK version,
-// type-checked against that SDK's types (including app/src/type-assertions.ts),
-// and compiled with that SDK's js-compute to bin/main.wasm.
+// each target, a copy of ./app is installed with those exact SDK and hono
+// versions, type-checked against their types (including
+// app/src/type-assertions.ts), and compiled with that SDK's js-compute to
+// bin/main.wasm.
 
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SDK_VERSIONS, WORK_DIR, sdkWorkDir } from './sdk-versions.mjs';
+import { TARGETS, WORK_DIR, targetWorkDir } from './versions.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const appDir = join(root, 'test/integration/app');
@@ -45,12 +47,9 @@ const packOutput = execFileSync('npm', ['pack', '--json', '--pack-destination', 
 const [packed] = JSON.parse(packOutput);
 const tarball = join(WORK_DIR, packed.filename);
 
-// The app uses the same hono version as this repo's devDependency
-const honoVersion = readJson(join(root, 'node_modules/hono/package.json')).version;
-
-for (const version of SDK_VERSIONS) {
-  const dir = sdkWorkDir(version);
-  console.log(`Building integration app with @fastly/js-compute@${version} in ${dir}`);
+for (const target of TARGETS) {
+  const dir = targetWorkDir(target);
+  console.log(`Building integration app with @fastly/js-compute@${target.sdk} and hono@${target.hono} in ${dir}`);
 
   cpSync(appDir, dir, { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify({
@@ -58,14 +57,15 @@ for (const version of SDK_VERSIONS) {
     type: 'module',
     dependencies: {
       '@fastly/hono-fastly-compute': `file:${tarball}`,
-      '@fastly/js-compute': version,
-      'hono': honoVersion,
+      '@fastly/js-compute': target.sdk,
+      'hono': target.hono,
     },
   }, null, 2));
   run('npm', ['install', '--no-audit', '--no-fund'], dir);
 
-  const installed = readJson(join(dir, 'node_modules/@fastly/js-compute/package.json')).version;
-  console.log(`  installed @fastly/js-compute@${installed}`);
+  const installedSdk = readJson(join(dir, 'node_modules/@fastly/js-compute/package.json')).version;
+  const installedHono = readJson(join(dir, 'node_modules/hono/package.json')).version;
+  console.log(`  installed @fastly/js-compute@${installedSdk}, hono@${installedHono}`);
 
   run(join(root, 'node_modules/.bin/tsc'), ['-p', '.'], dir);
   run(join(dir, 'node_modules/.bin/js-compute'), ['src/index.ts', 'bin/main.wasm'], dir);
