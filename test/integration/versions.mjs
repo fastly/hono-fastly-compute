@@ -21,16 +21,22 @@ const DEFAULT_TARGETS = [
 // Set SDK_VERSIONS and/or HONO_VERSIONS (comma-separated versions or ranges) to
 // override, e.g. SDK_VERSIONS="^3,^4" HONO_VERSIONS="^4,^5". The tests then run
 // each SDK version with each hono version. If only one of the two is set, the
-// other is the list of versions in DEFAULT_TARGETS.
+// other is the list of versions in DEFAULT_TARGETS. A variable that is empty or
+// has only commas and spaces is the same as an unset variable.
 function parseList(value) {
-  return value?.split(',')
+  const list = (value ?? '').split(',')
     .map((version) => version.trim())
     .filter((version) => version !== '');
+  return list.length > 0 ? list : undefined;
 }
 
 function defaultVersions(key) {
   return [...new Set(DEFAULT_TARGETS.map((target) => target[key]))];
 }
+
+// The hono versions in DEFAULT_TARGETS. CI (ci.yaml) runs the type checks and
+// unit tests once for each of these versions.
+export const DEFAULT_HONO_VERSIONS = defaultVersions('hono');
 
 const sdkVersions = parseList(process.env.SDK_VERSIONS);
 const honoVersions = parseList(process.env.HONO_VERSIONS);

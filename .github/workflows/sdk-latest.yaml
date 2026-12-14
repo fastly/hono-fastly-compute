@@ -3,7 +3,7 @@ name: Latest SDK check
 # each with the latest hono 4.x and 5.x, to catch breakage from new SDK and
 # hono releases without failing regular CI.
 # When this passes on a new release, bump the pinned versions in
-# test/integration/versions.mjs (and the hono versions in ci.yaml).
+# test/integration/versions.mjs.
 on:
   schedule:
     - cron: '0 6 * * 1'

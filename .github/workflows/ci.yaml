@@ -9,13 +9,28 @@ permissions:
   contents: read
 
 jobs:
-  # Type-checks and unit-tests against the latest hono 4.x and 5.x.
-  # Keep these versions the same as the ones in test/integration/versions.mjs.
+  # Gets the pinned hono versions from test/integration/versions.mjs.
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      hono: ${{ steps.versions.outputs.hono }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - id: versions
+        run: >-
+          node --input-type=module -e "import { DEFAULT_HONO_VERSIONS } from './test/integration/versions.mjs';
+          console.log('hono=' + JSON.stringify(DEFAULT_HONO_VERSIONS));" >> "$GITHUB_OUTPUT"
+
+  # Type-checks and unit-tests against each pinned hono version.
   test:
+    needs: versions
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        hono: ['4.13.24', '5.0.0']
+        hono: ${{ fromJSON(needs.versions.outputs.hono) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
