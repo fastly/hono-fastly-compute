@@ -9,8 +9,28 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  # Gets the pinned hono versions from test/integration/versions.mjs.
+  versions:
     runs-on: ubuntu-latest
+    outputs:
+      hono: ${{ steps.versions.outputs.hono }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - id: versions
+        run: >-
+          node --input-type=module -e "import { DEFAULT_HONO_VERSIONS } from './test/integration/versions.mjs';
+          console.log('hono=' + JSON.stringify(DEFAULT_HONO_VERSIONS));" >> "$GITHUB_OUTPUT"
+
+  # Type-checks and unit-tests against each pinned hono version.
+  test:
+    needs: versions
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        hono: ${{ fromJSON(needs.versions.outputs.hono) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,11 +38,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm install --no-save --no-audit --no-fund hono@${{ matrix.hono }}
       - run: npm run build
       - run: npm test
 
-  # Runs against the pinned SDK versions in test/integration/sdk-versions.mjs.
-  # sdk-latest.yaml checks the latest ^3 and ^4 on a schedule.
+  # Runs against the pinned SDK and hono versions in test/integration/versions.mjs.
+  # sdk-latest.yaml checks the latest SDK ^3 and ^4 with the latest hono ^4 and ^5 on a schedule.
   integration:
     runs-on: ubuntu-latest
     steps:

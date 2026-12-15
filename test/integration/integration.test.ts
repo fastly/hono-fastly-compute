@@ -3,7 +3,7 @@
  * Licensed under the MIT license. See LICENSE file for details.
  */
 
-// Runs the integration app (built once per SDK version by build-apps.mjs) under the
+// Runs the integration app (built once per SDK and hono target by build-apps.mjs) under the
 // Fastly CLI's local server (Viceroy), with a local Node server as the origin
 // backend, and sends it requests.
 //
@@ -17,7 +17,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SDK_VERSIONS, sdkWorkDir } from './sdk-versions.mjs';
+import { TARGETS, targetWorkDir } from './versions.mjs';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), 'app');
 const fastlyCli = process.env.FASTLY_CLI ?? 'fastly';
@@ -45,9 +45,9 @@ async function waitFor(check: () => Promise<boolean> | boolean, timeoutMs: numbe
   throw new Error(`Timed out waiting for ${what}`);
 }
 
-for (const version of SDK_VERSIONS) {
-  describe(`integration with @fastly/js-compute@${version}`, () => {
-    const dir = sdkWorkDir(version);
+for (const target of TARGETS) {
+  describe(`integration with @fastly/js-compute@${target.sdk} and hono@${target.hono}`, () => {
+    const dir = targetWorkDir(target);
     const wasm = join(dir, 'bin', 'main.wasm');
     let origin: Server;
     let serve: ChildProcess | undefined;

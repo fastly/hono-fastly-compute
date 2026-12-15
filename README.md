@@ -17,7 +17,7 @@ This library provides an adapter for using the [Hono](https://hono.dev/) web fra
 npm install @fastly/hono-fastly-compute
 ```
 
-Requires a [Fastly Compute JavaScript project](https://www.fastly.com/documentation/guides/compute/developer-guides/javascript/) using `@fastly/js-compute` `^3.33.0` or `^4.0.0`, and `hono` `^4.5.0`.
+Requires a [Fastly Compute JavaScript project](https://www.fastly.com/documentation/guides/compute/developer-guides/javascript/) using `@fastly/js-compute` `^3.46.0` or `^4.0.1`, and `hono` `^4.8.0` or `^5.0.0`.
 
 ## Usage
 
@@ -197,23 +197,23 @@ Type tests in `test/types/` are compile-time assertions about the public types, 
 
 ### Integration tests
 
-Integration tests run a real Hono app (`test/integration/app/`) inside the Compute runtime, against several versions of `@fastly/js-compute`: by default, the minimum supported 3.x, the latest 3.x, and the latest 4.x, pinned to exact versions in `test/integration/sdk-versions.mjs`:
+Integration tests run a real Hono app (`test/integration/app/`) inside the Compute runtime, against several combinations (targets) of `@fastly/js-compute` and `hono` versions. By default, the targets are the minimum supported SDK 3.x (also the latest 3.x) and the minimum supported SDK 4.x, each with the latest hono 4.x and the latest hono 5.x. They are pinned to exact versions in `test/integration/versions.mjs`:
 
 1. `npm run test:integration` cleans, then builds the library to `build/`.
-2. `test/integration/build-apps.mjs` packs the library with `npm pack`. For each SDK version, it installs the tarball and that SDK version into a copy of the app under `test/integration/.work/sdk-<version>/`, type-checks the app against that SDK's types, and compiles it with that SDK's `js-compute`.
+2. `test/integration/build-apps.mjs` packs the library with `npm pack`. For each target, it installs the tarball and those SDK and hono versions into a copy of the app under `test/integration/.work/sdk-<sdk-version>-hono-<hono-version>/`, type-checks the app against their types, and compiles it with that SDK's `js-compute`.
 3. `test/integration/integration.test.ts` serves each build with `fastly compute serve` (Viceroy), using the local resources declared in `test/integration/app/fastly.toml`, and sends it requests.
 
-These require the [Fastly CLI](https://www.fastly.com/documentation/reference/tools/cli/) on your `PATH` (set `FASTLY_CLI` to use a different binary), and network access to install each SDK version. Viceroy's output for each version is saved to `test/integration/.work/sdk-<version>/serve.log`.
+These require the [Fastly CLI](https://www.fastly.com/documentation/reference/tools/cli/) on your `PATH` (set `FASTLY_CLI` to use a different binary), and network access to install the versions. Viceroy's output for each target is saved to `serve.log` in the target's directory.
 
-To test other SDK versions, set `SDK_VERSIONS` to comma-separated versions or ranges:
+To test other versions, set `SDK_VERSIONS` and/or `HONO_VERSIONS` to comma-separated versions or ranges. The tests then run each SDK version with each hono version. If you set only one of the two, the other is the list of versions in the default targets:
 
 ```bash
-SDK_VERSIONS="^3,^4" npm run test:integration
+SDK_VERSIONS="^3,^4" HONO_VERSIONS="^4,^5" npm run test:integration
 ```
 
 After a build, the tests can be re-run without rebuilding with `node --test test/integration/integration.test.ts`.
 
-CI runs the tests on pull requests and pushes to `main`, and also runs the integration tests weekly against the latest `^3` and `^4`.
+CI runs the tests on pull requests and pushes to `main`. It runs the type checks and unit tests with the latest hono 4.x and 5.x. Every week, it also runs the integration tests against the latest SDK `^3` and `^4`, each with the latest hono `^4` and `^5`.
 
 ## Issues
 
