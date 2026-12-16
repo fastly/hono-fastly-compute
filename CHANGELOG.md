@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+## [0.5.0] - 2026-12-16
+
 ### Updated
 
 - Support `hono` v5. The peer dependency is now `^4.8.0 || ^5.0.0`.
@@ -112,7 +114,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial public release
 
-[unreleased]: https://github.com/fastly/hono-fastly-compute/compare/v0.4.0...HEAD
+[unreleased]: https://github.com/fastly/hono-fastly-compute/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/fastly/hono-fastly-compute/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/fastly/hono-fastly-compute/compare/v0.3.10...v0.4.0
 [0.3.10]: https://github.com/fastly/hono-fastly-compute/compare/v0.3.9...v0.3.10
 [0.3.9]: https://github.com/fastly/hono-fastly-compute/compare/v0.3.8...v0.3.9
