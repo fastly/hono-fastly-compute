@@ -12,10 +12,10 @@ import { fileURLToPath } from 'node:url';
 // latest hono 5.x.
 // Pinned so that runs are reproducible; bump them when new versions ship.
 const DEFAULT_TARGETS = [
-  { sdk: '3.46.0', hono: '4.13.24' },
-  { sdk: '3.46.0', hono: '5.0.0' },
-  { sdk: '4.0.1', hono: '4.13.24' },
-  { sdk: '4.0.1', hono: '5.0.0' },
+  { sdk: '3.46.0', hono: '4.13.27' },
+  { sdk: '3.46.0', hono: '5.0.3' },
+  { sdk: '4.0.1', hono: '4.13.27' },
+  { sdk: '4.0.1', hono: '5.0.3' },
 ];
 
 // Set SDK_VERSIONS and/or HONO_VERSIONS (comma-separated versions or ranges) to
